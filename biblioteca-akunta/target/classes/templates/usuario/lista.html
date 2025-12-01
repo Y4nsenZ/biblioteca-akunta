@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <div th:replace="fragments/layout :: head"></div>
+</head>
+<body>
+    <div th:replace="fragments/layout :: body">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-users me-2"></i>Gestión de Usuarios
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a th:href="@{/usuarios/nuevo}" class="btn btn-primary">
+                        <i class="fas fa-user-plus me-1"></i> Nuevo Usuario
+                    </a>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        Lista de Usuarios Registrados
+                    </h6>
+                    <span class="badge bg-primary" th:text="${#lists.size(usuarios)} + ' usuarios'"></span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Usuario</th>
+                                    <th>Información de Contacto</th>
+                                    <th>Rol</th>
+                                    <th>Estado</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="usuario : ${usuarios}" 
+                                    th:class="${!usuario.esActivo} ? 'table-secondary' : ''">
+                                    <td th:text="${usuario.id}"></td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${usuario.nombreCompleto}"></strong>
+                                                <div class="text-muted small" th:text="${usuario.email}"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            <div th:if="${usuario.dni}">
+                                                <strong>DNI:</strong> <span th:text="${usuario.dni}"></span>
+                                            </div>
+                                            <div th:if="${usuario.telefono}">
+                                                <strong>Teléfono:</strong> <span th:text="${usuario.telefono}"></span>
+                                            </div>
+                                            <div th:if="${usuario.direccion}">
+                                                <strong>Dirección:</strong> <span th:text="${usuario.direccion}"></span>
+                                            </div>
+                                            <div th:unless="${usuario.dni || usuario.telefono || usuario.direccion}">
+                                                <span class="text-muted">Sin información adicional</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:switch="${usuario.rol}">
+                                            <span th:case="ADMIN" class="badge bg-danger">
+                                                <i class="fas fa-crown me-1"></i> Administrador
+                                            </span>
+                                            <span th:case="BIBLIOTECARIO" class="badge bg-warning">
+                                                <i class="fas fa-user-tie me-1"></i> Bibliotecario
+                                            </span>
+                                            <span th:case="USUARIO" class="badge bg-info">
+                                                <i class="fas fa-user me-1"></i> Usuario
+                                            </span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${usuario.esActivo}" class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i> Activo
+                                        </span>
+                                        <span th:unless="${usuario.esActivo}" class="badge bg-danger">
+                                            <i class="fas fa-times-circle me-1"></i> Inactivo
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${#temporals.format(usuario.fechaCreacion, 'dd/MM/yyyy')}"></span>
+                                        <div class="text-muted small" th:text="${#temporals.format(usuario.fechaCreacion, 'HH:mm')}"></div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a th:href="@{/usuarios/editar/} + ${usuario.id}" 
+                                               class="btn btn-warning" title="Editar usuario">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a th:href="@{/usuarios/eliminar/} + ${usuario.id}" 
+                                               class="btn btn-danger" 
+                                               title="Eliminar usuario"
+                                               onclick="return confirmarEliminacion('¿Está seguro de eliminar al usuario: ' + '[[${usuario.nombreCompleto}]]' + '?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                            <a th:href="@{/usuarios/cambiar-estado/} + ${usuario.id}" 
+                                               class="btn" 
+                                               th:class="${usuario.esActivo} ? 'btn-secondary' : 'btn-success'"
+                                               th:title="${usuario.esActivo} ? 'Desactivar usuario' : 'Activar usuario'"
+                                               th:onclick="'return confirm(\'' + (${usuario.esActivo} ? '¿Desactivar' : '¿Activar') + ' al usuario: [[${usuario.nombreCompleto}]]?\')'">
+                                                <i th:class="${usuario.esActivo} ? 'fas fa-user-slash' : 'fas fa-user-check'"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(usuarios)}">
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        <i class="fas fa-users fa-3x mb-3"></i>
+                                        <h5>No se encontraron usuarios</h5>
+                                        <p class="mb-0">No hay usuarios registrados en el sistema.</p>
+                                        <a th:href="@{/usuarios/nuevo}" class="btn btn-primary mt-2">
+                                            <i class="fas fa-user-plus me-1"></i> Registrar Primer Usuario
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mt-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Total Usuarios
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${#lists.size(usuarios)}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-users fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Usuarios Activos
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        <span th:text="${#lists.select(usuarios, ?.esActivo).size()}">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Administradores
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        <span th:text="${#lists.select(usuarios, ?.rol == T(com.biblioteca.akuntachota.model.Usuario.RolUsuario).ADMIN).size()}">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-crown fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Bibliotecarios
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        <span th:text="${#lists.select(usuarios, ?.rol == T(com.biblioteca.akuntachota.model.Usuario.RolUsuario).BIBLIOTECARIO).size()}">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-user-tie fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

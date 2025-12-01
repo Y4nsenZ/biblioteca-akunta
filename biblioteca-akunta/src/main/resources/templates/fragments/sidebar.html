@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <nav th:fragment="sidebar" class="sidebar">
+        <div class="position-sticky pt-3">
+            <ul class="nav flex-column">
+                <!-- Menú Administrador -->
+                <div sec:authorize="hasRole('ADMIN')">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/dashboard}">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/usuarios}">
+                            <i class="fas fa-users me-2"></i> Gestión de Usuarios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/libros}">
+                            <i class="fas fa-book me-2"></i> Gestión de Libros
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/prestamo/list}">
+                            <i class="fas fa-exchange-alt me-2"></i> Todos los Préstamos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/prestamo/create}">
+                            <i class="fas fa-plus-circle me-2"></i> Nuevo Préstamo
+                        </a>
+                    </li>
+                </div>
+
+                <!-- Menú Bibliotecario -->
+                <div sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMIN')">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/bibliotecario/dashboard}">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard Biblio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/prestamo/activos}">
+                            <i class="fas fa-list me-2"></i> Préstamos Activos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/prestamo/vencidos}">
+                            <i class="fas fa-exclamation-triangle me-2"></i> Préstamos Vencidos
+                        </a>
+                    </li>
+                </div>
+
+                <!-- Menú Usuario Regular -->
+                <div sec:authorize="hasRole('USUARIO')">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/usuario/dashboard}">
+                            <i class="fas fa-tachometer-alt me-2"></i> Mi Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/mis-prestamos}">
+                            <i class="fas fa-book-reader me-2"></i> Mis Préstamos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/catalogo}">
+                            <i class="fas fa-search me-2"></i> Buscar Libros
+                        </a>
+                    </li>
+                </div>
+            </ul>
+        </div>
+    </nav>
+</body>
+</html>

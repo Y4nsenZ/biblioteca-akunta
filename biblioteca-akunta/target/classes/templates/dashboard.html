@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Dashboard - Biblioteca Akunta-Chota</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            border: none;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-book me-2"></i> Biblioteca Akunta-Chota
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Inicio</a>
+                <a class="nav-link active" href="/dashboard">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Main content -->
+            <main class="col-md-12 px-md-4">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Dashboard del Sistema
+                    </h1>
+                    <div class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>
+                        <span th:text="${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}"></span>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-2 col-6 mb-3">
+                        <a href="/libros" class="text-decoration-none">
+                            <div class="stat-card">
+                                <i class="fas fa-book fa-2x text-primary mb-2"></i>
+                                <h4 th:text="${totalLibros}">0</h4>
+                                <small class="text-muted">Total Libros</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <a href="/libros/disponibles" class="text-decoration-none">
+                            <div class="stat-card">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h4 th:text="${librosDisponibles}">0</h4>
+                                <small class="text-muted">Libros Disponibles</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <a href="/usuarios" class="text-decoration-none">
+                            <div class="stat-card">
+                                <i class="fas fa-users fa-2x text-info mb-2"></i>
+                                <h4 th:text="${totalUsuarios}">0</h4>
+                                <small class="text-muted">Total Usuarios</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <a href="/usuarios/activos" class="text-decoration-none">
+                            <div class="stat-card">
+                                <i class="fas fa-user-check fa-2x text-success mb-2"></i>
+                                <h4 th:text="${usuariosActivos}">0</h4>
+                                <small class="text-muted">Usuarios Activos</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <a href="/prestamos" class="text-decoration-none">
+                            <div class="stat-card">
+                                <i class="fas fa-exchange-alt fa-2x text-warning mb-2"></i>
+                                <h4 th:text="${totalPrestamos}">0</h4>
+                                <small class="text-muted">Total Préstamos</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <a href="/prestamos/activos" class="text-decoration-none">
+                            <div class="stat-card">
+                                <i class="fas fa-clock fa-2x text-danger mb-2"></i>
+                                <h4 th:text="${prestamosActivos}">0</h4>
+                                <small class="text-muted">Préstamos Activos</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Charts and Additional Info -->
+                <div class="row">
+                    <!-- Quick Actions -->
+                    <div class="col-md-6 mb-4">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="fas fa-bolt me-2"></i>
+                                Acciones Rápidas
+                            </h5>
+                            <div class="d-grid gap-2">
+                                <a href="/libros/nuevo" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus me-2"></i>Agregar Nuevo Libro
+                                </a>
+                                <a href="/usuarios/nuevo" class="btn btn-success btn-sm">
+                                    <i class="fas fa-user-plus me-2"></i>Registrar Nuevo Usuario
+                                </a>
+                                <a href="/prestamos/nuevo" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-exchange-alt me-2"></i>Realizar Nuevo Préstamo
+                                </a>
+                                <a href="/prestamos/vencidos" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>Ver Préstamos Vencidos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Status -->
+                    <div class="col-md-6 mb-4">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Estado del Sistema
+                            </h5>
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Base de Datos
+                                    <span class="badge bg-success">Conectada</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Servidor Web
+                                    <span class="badge bg-success">Activo</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Préstamos Vencidos
+                                    <span class="badge" th:class="${prestamosVencidos > 0} ? 'bg-danger' : 'bg-success'"
+                                          th:text="${prestamosVencidos}">0</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Libros Agotados
+                                    <span class="badge bg-warning" th:text="${totalLibros - librosDisponibles}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="fas fa-history me-2"></i>
+                                Resumen del Sistema
+                            </h5>
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-3">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-book-open fa-2x text-primary mb-2"></i>
+                                        <h6>Catálogo Completo</h6>
+                                        <p class="h4" th:text="${totalLibros}">0</p>
+                                        <small class="text-muted">Libros registrados</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-user-friends fa-2x text-success mb-2"></i>
+                                        <h6>Comunidad Activa</h6>
+                                        <p class="h4" th:text="${usuariosActivos}">0</p>
+                                        <small class="text-muted">Usuarios activos</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-sync-alt fa-2x text-warning mb-2"></i>
+                                        <h6>Actividad Reciente</h6>
+                                        <p class="h4" th:text="${prestamosActivos}">0</p>
+                                        <small class="text-muted">Préstamos en curso</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-chart-line fa-2x text-info mb-2"></i>
+                                        <h6>Eficiencia</h6>
+                                        <p class="h4" th:text="${librosDisponibles}">0</p>
+                                        <small class="text-muted">Libros disponibles</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Biblioteca Municipal Akunta-Chota. Sistema de Gestión Bibliotecaria.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

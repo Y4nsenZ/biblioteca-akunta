@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <div th:replace="fragments/layout :: head"></div>
+</head>
+<body>
+    <div th:replace="fragments/layout :: body">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-exchange-alt me-2"></i>
+                    <span th:text="${title}">Gestión de Préstamos</span>
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a th:href="@{/prestamo/create}" class="btn btn-primary me-2">
+                        <i class="fas fa-plus-circle me-1"></i> Nuevo Préstamo
+                    </a>
+                    <div class="btn-group">
+                        <a th:href="@{/prestamo/list}" class="btn btn-outline-secondary">Todos</a>
+                        <a th:href="@{/prestamo/activos}" class="btn btn-outline-success">Activos</a>
+                        <a th:href="@{/prestamo/vencidos}" class="btn btn-outline-danger">Vencidos</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">Total Préstamos</h6>
+                                    <h3 th:text="${totalPrestamos}">0</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-exchange-alt fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loans Table -->
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        Lista de Préstamos
+                    </h6>
+                    <span class="badge bg-primary" th:text="${#lists.size(prestamos)} + ' registros'"></span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Libro</th>
+                                    <th>Usuario</th>
+                                    <th>Fecha Préstamo</th>
+                                    <th>Fecha Devolución</th>
+                                    <th>Estado</th>
+                                    <th>Multa</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="prestamo : ${prestamos}" 
+                                    th:class="${prestamo.estado == 'VENCIDO'} ? 'table-danger' : 
+                                             ${prestamo.estado == 'ACTIVO'} ? 'table-success' : 
+                                             'table-secondary'">
+                                    <td th:text="${prestamo.id}"></td>
+                                    <td>
+                                        <strong th:text="${prestamo.libro.titulo}"></strong>
+                                        <div class="text-muted small" th:text="${prestamo.libro.autor}"></div>
+                                    </td>
+                                    <td>
+                                        <strong th:text="${prestamo.usuario.nombreCompleto}"></strong>
+                                        <div class="text-muted small" th:text="${prestamo.usuario.email}"></div>
+                                    </td>
+                                    <td>
+                                        <span th:text="${#temporals.format(prestamo.fechaPrestamo, 'dd/MM/yyyy')}"></span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${#temporals.format(prestamo.fechaDevolucionPrevista, 'dd/MM/yyyy')}"></span>
+                                        <div th:if="${prestamo.fechaDevolucionReal}" class="text-muted small">
+                                            Devuelto: <span th:text="${#temporals.format(prestamo.fechaDevolucionReal, 'dd/MM/yyyy')}"></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:switch="${prestamo.estado}">
+                                            <span th:case="'ACTIVO'" class="badge bg-success">
+                                                <i class="fas fa-play-circle me-1"></i> Activo
+                                            </span>
+                                            <span th:case="'DEVUELTO'" class="badge bg-secondary">
+                                                <i class="fas fa-check-circle me-1"></i> Devuelto
+                                            </span>
+                                            <span th:case="'VENCIDO'" class="badge bg-danger">
+                                                <i class="fas fa-exclamation-triangle me-1"></i> Vencido
+                                            </span>
+                                            <span th:case="*" class="badge bg-warning" th:text="${prestamo.estado}"></span>
+                                        </span>
+                                        <div th:if="${prestamo.isVencido()}" class="text-danger small mt-1">
+                                            <i class="fas fa-clock me-1"></i>
+                                            <span th:text="'Vencido hace ' + ${prestamo.getDiasRetraso()} + ' días'"></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:if="${prestamo.multa > 0}" class="badge bg-danger">
+                                            S/ <span th:text="${#numbers.formatDecimal(prestamo.multa, 1, 2)}"></span>
+                                        </span>
+                                        <span th:unless="${prestamo.multa > 0}" class="badge bg-success">
+                                            S/ 0.00
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a th:href="@{/prestamo/detail/} + ${prestamo.id}" 
+                                               class="btn btn-info" title="Ver detalle">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a th:if="${prestamo.estado == 'ACTIVO'}" 
+                                               th:href="@{/prestamo/devolver/} + ${prestamo.id}" 
+                                               class="btn btn-success" 
+                                               title="Devolver"
+                                               onclick="return confirm('¿Confirmar devolución del libro: [[${prestamo.libro.titulo}]]?')">
+                                                <i class="fas fa-undo"></i>
+                                            </a>
+                                            <a th:if="${prestamo.estado == 'ACTIVO' && !prestamo.isVencido()}" 
+                                               th:href="@{/prestamo/renovar/} + ${prestamo.id} + '?dias=7'" 
+                                               class="btn btn-warning" 
+                                               title="Renovar por 7 días"
+                                               onclick="return confirm('¿Renovar préstamo por 7 días más?')">
+                                                <i class="fas fa-redo"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(prestamos)}">
+                                    <td colspan="8" class="text-center text-muted py-4">
+                                        <i class="fas fa-exchange-alt fa-3x mb-3"></i>
+                                        <h5>No se encontraron préstamos</h5>
+                                        <p class="mb-0">No hay préstamos registrados en el sistema.</p>
+                                        <a th:href="@{/prestamo/create}" class="btn btn-primary mt-2">
+                                            <i class="fas fa-plus-circle me-1"></i> Crear Primer Préstamo
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

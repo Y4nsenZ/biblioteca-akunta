@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <div th:replace="fragments/layout :: head"></div>
+    <style>
+        .book-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .book-cover {
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .availability-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/layout :: body">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-book-open me-2"></i>Catálogo de Libros
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Buscar libros..." id="searchInput">
+                        <button class="btn btn-primary" type="button" id="searchButton">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <form th:action="@{/libros/buscar}" method="get" class="row g-3">
+                                <div class="col-md-6">
+                                    <input type="text" name="q" class="form-control" 
+                                           placeholder="Buscar por título, autor, género..." 
+                                           th:value="${query}">
+                                </div>
+                                <div class="col-md-4">
+                                    <select name="genero" class="form-select">
+                                        <option value="">Todos los géneros</option>
+                                        <option value="Ficción">Ficción</option>
+                                        <option value="No Ficción">No Ficción</option>
+                                        <option value="Ciencia Ficción">Ciencia Ficción</option>
+                                        <option value="Fantasía">Fantasía</option>
+                                        <option value="Misterio">Misterio</option>
+                                        <option value="Romance">Romance</option>
+                                        <option value="Terror">Terror</option>
+                                        <option value="Biografía">Biografía</option>
+                                        <option value="Historia">Historia</option>
+                                        <option value="Ciencia">Ciencia</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-search"></i> Buscar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a th:href="@{/libros/catalogo}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-sync-alt"></i> Limpiar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Books Grid -->
+            <div class="row" id="booksGrid">
+                <div th:each="libro : ${libros}" class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                    <div class="card book-card shadow-sm">
+                        <div class="position-relative">
+                            <div th:if="${libro.imagenUrl}" class="book-cover">
+                                <img th:src="${libro.imagenUrl}" alt="Portada" class="img-fluid h-100 w-100" style="object-fit: cover;">
+                            </div>
+                            <div th:unless="${libro.imagenUrl}" class="book-cover">
+                                <i class="fas fa-book fa-3x"></i>
+                            </div>
+                            <span th:class="${libro.ejemplaresDisponibles > 0} ? 'availability-badge badge bg-success' : 'availability-badge badge bg-danger'"
+                                  th:text="${libro.ejemplaresDisponibles > 0} ? 'Disponible' : 'Agotado'">
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title" th:text="${libro.titulo}"></h6>
+                            <p class="card-text text-muted small mb-2" th:text="${libro.autor}"></p>
+                            
+                            <div class="mb-2">
+                                <span th:if="${libro.genero}" class="badge bg-secondary" th:text="${libro.genero}"></span>
+                            </div>
+                            
+                            <div class="book-info small text-muted mb-3">
+                                <div th:if="${libro.editorial}">
+                                    <i class="fas fa-building me-1"></i>
+                                    <span th:text="${libro.editorial}"></span>
+                                </div>
+                                <div th:if="${libro.anioPublicacion}">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    <span th:text="${libro.anioPublicacion}"></span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-copy me-1"></i>
+                                    <span th:text="${libro.ejemplaresDisponibles} + ' ejemplares'"></span>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/libros/detalle/} + ${libro.id}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i> Ver Detalles
+                                </a>
+                                <button th:if="${libro.ejemplaresDisponibles > 0}" 
+                                        class="btn btn-success btn-sm" 
+                                        th:onclick="'solicitarPrestamo(' + ${libro.id} + ')'">
+                                    <i class="fas fa-hand-holding me-1"></i> Solicitar Préstamo
+                                </button>
+                                <button th:unless="${libro.ejemplaresDisponibles > 0}" 
+                                        class="btn btn-secondary btn-sm" disabled>
+                                    <i class="fas fa-clock me-1"></i> No Disponible
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(libros)}" class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-book fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No se encontraron libros</h4>
+                        <p class="text-muted mb-4">
+                            No hay libros que coincidan con tu búsqueda en este momento.
+                        </p>
+                        <a th:href="@{/libros/catalogo}" class="btn btn-primary">
+                            <i class="fas fa-sync-alt me-1"></i> Ver Todos los Libros
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${not #lists.isEmpty(libros)}" class="row mt-4">
+                <div class="col-12">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1">Anterior</a>
+                            </li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple search functionality
+        document.getElementById('searchButton').addEventListener('click', function() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const books = document.querySelectorAll('.book-card');
+            
+            books.forEach(function(book) {
+                const title = book.querySelector('.card-title').textContent.toLowerCase();
+                const author = book.querySelector('.card-text').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || author.includes(searchTerm)) {
+                    book.parentElement.style.display = 'block';
+                } else {
+                    book.parentElement.style.display = 'none';
+                }
+            });
+        });
+
+        // Enter key search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('searchButton').click();
+            }
+        });
+
+        // Loan request function
+        function solicitarPrestamo(libroId) {
+            if (confirm('¿Desea solicitar el préstamo de este libro?')) {
+                // Redirect to login if not authenticated, or to loan form if authenticated
+                window.location.href = '/biblioteca/login?redirect=/prestamo/create&libro=' + libroId;
+            }
+        }
+
+        // Filter by availability
+        function filtrarDisponibilidad(disponible) {
+            const books = document.querySelectorAll('.book-card');
+            
+            books.forEach(function(book) {
+                const badge = book.querySelector('.availability-badge');
+                const isAvailable = badge.classList.contains('bg-success');
+                
+                if (disponible === 'all' || (disponible === 'available' && isAvailable) || (disponible === 'unavailable' && !isAvailable)) {
+                    book.parentElement.style.display = 'block';
+                } else {
+                    book.parentElement.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

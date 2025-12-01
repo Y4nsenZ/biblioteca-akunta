@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <div th:replace="fragments/layout :: head"></div>
+</head>
+<body>
+    <div th:replace="fragments/layout :: body">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-plus-circle me-2"></i>Nuevo Préstamo
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a th:href="@{/prestamo/list}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Volver a la Lista
+                    </a>
+                </div>
+            </div>
+
+            <!-- Loan Form -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-1"></i> Información del Préstamo
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/prestamo/save}" th:object="${prestamo}" method="post">
+                        
+                        <div class="row">
+                            <!-- User Selection -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="usuario" class="form-label">
+                                        <i class="fas fa-user me-1"></i>Usuario <span class="text-danger">*</span>
+                                    </label>
+                                    <select th:field="*{usuario.id}" class="form-select" id="usuario" required>
+                                        <option value="">Seleccione un usuario...</option>
+                                        <option th:each="usuario : ${usuarios}" 
+                                                th:value="${usuario.id}"
+                                                th:text="${usuario.nombreCompleto} + ' - ' + ${usuario.email}">
+                                        </option>
+                                    </select>
+                                    <div class="form-text">Seleccione el usuario que realizará el préstamo.</div>
+                                </div>
+                            </div>
+
+                            <!-- Book Selection -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="libro" class="form-label">
+                                        <i class="fas fa-book me-1"></i>Libro <span class="text-danger">*</span>
+                                    </label>
+                                    <select th:field="*{libro.id}" class="form-select" id="libro" required>
+                                        <option value="">Seleccione un libro...</option>
+                                        <option th:each="libro : ${libros}" 
+                                                th:value="${libro.id}"
+                                                th:text="${libro.titulo} + ' - ' + ${libro.autor} + ' (' + ${libro.ejemplaresDisponibles} + ' disp.)'"
+                                                th:disabled="${libro.ejemplaresDisponibles == 0}">
+                                        </option>
+                                    </select>
+                                    <div class="form-text">Solo se muestran libros disponibles.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loan Details -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="fechaPrestamo" class="form-label">
+                                        <i class="fas fa-calendar-plus me-1"></i>Fecha de Préstamo
+                                    </label>
+                                    <input type="date" th:field="*{fechaPrestamo}" class="form-control" 
+                                           id="fechaPrestamo" th:value="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                                    <div class="form-text">Fecha en que se realiza el préstamo.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="fechaDevolucionPrevista" class="form-label">
+                                        <i class="fas fa-calendar-check me-1"></i>Fecha de Devolución Prevista
+                                    </label>
+                                    <input type="date" th:field="*{fechaDevolucionPrevista}" class="form-control" 
+                                           id="fechaDevolucionPrevista" 
+                                           th:value="${#temporals.format(#temporals.createToday().plusDays(14), 'yyyy-MM-dd')}">
+                                    <div class="form-text">Fecha límite para la devolución (14 días por defecto).</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Information -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="observaciones" class="form-label">
+                                        <i class="fas fa-sticky-note me-1"></i>Observaciones
+                                    </label>
+                                    <textarea th:field="*{observaciones}" class="form-control" 
+                                              id="observaciones" rows="3" maxlength="500"
+                                              placeholder="Observaciones adicionales sobre el préstamo..."></textarea>
+                                    <div class="form-text">Información adicional opcional.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User and Book Info Preview -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-info text-white">
+                                        <i class="fas fa-user me-1"></i> Información del Usuario
+                                    </div>
+                                    <div class="card-body" id="userInfo">
+                                        <p class="text-muted mb-0">Seleccione un usuario para ver su información</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-success text-white">
+                                        <i class="fas fa-book me-1"></i> Información del Libro
+                                    </div>
+                                    <div class="card-body" id="bookInfo">
+                                        <p class="text-muted mb-0">Seleccione un libro para ver su información</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/prestamo/list}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-1"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i> Registrar Préstamo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User and book data from Thymeleaf
+        const usuarios = [
+            <th:block th:each="usuario : ${usuarios}">
+            {
+                id: [[${usuario.id}]],
+                nombre: "[[${usuario.nombreCompleto}]]",
+                email: "[[${usuario.email}]]",
+                dni: "[[${usuario.dni}]]",
+                telefono: "[[${usuario.telefono}]]",
+                direccion: "[[${usuario.direccion}]]",
+                prestamosActivos: 0 // You can add this field to your service
+            },
+            </th:block>
+        ];
+
+        const libros = [
+            <th:block th:each="libro : ${libros}">
+            {
+                id: [[${libro.id}]],
+                titulo: "[[${libro.titulo}]]",
+                autor: "[[${libro.autor}]]",
+                genero: "[[${libro.genero}]]",
+                isbn: "[[${libro.isbn}]]",
+                editorial: "[[${libro.editorial}]]",
+                anioPublicacion: [[${libro.anioPublicacion}]],
+                ejemplaresDisponibles: [[${libro.ejemplaresDisponibles}]],
+                descripcion: "[[${libro.descripcion}]]"
+            },
+            </th:block>
+        ];
+
+        // Update user info when selection changes
+        document.getElementById('usuario').addEventListener('change', function() {
+            const userInfo = document.getElementById('userInfo');
+            const userId = parseInt(this.value);
+            
+            const usuario = usuarios.find(u => u.id === userId);
+            if (usuario) {
+                userInfo.innerHTML = `
+                    <h6 class="card-title">${usuario.nombre}</h6>
+                    <p class="mb-1"><strong>Email:</strong> ${usuario.email}</p>
+                    <p class="mb-1"><strong>DNI:</strong> ${usuario.dni || 'No registrado'}</p>
+                    <p class="mb-1"><strong>Teléfono:</strong> ${usuario.telefono || 'No registrado'}</p>
+                    <p class="mb-0"><strong>Dirección:</strong> ${usuario.direccion || 'No registrada'}</p>
+                `;
+            } else {
+                userInfo.innerHTML = '<p class="text-muted mb-0">Seleccione un usuario para ver su información</p>';
+            }
+        });
+
+        // Update book info when selection changes
+        document.getElementById('libro').addEventListener('change', function() {
+            const bookInfo = document.getElementById('bookInfo');
+            const bookId = parseInt(this.value);
+            
+            const libro = libros.find(l => l.id === bookId);
+            if (libro) {
+                bookInfo.innerHTML = `
+                    <h6 class="card-title">${libro.titulo}</h6>
+                    <p class="mb-1"><strong>Autor:</strong> ${libro.autor}</p>
+                    <p class="mb-1"><strong>Género:</strong> ${libro.genero || 'No especificado'}</p>
+                    <p class="mb-1"><strong>Editorial:</strong> ${libro.editorial || 'No especificada'}</p>
+                    <p class="mb-1"><strong>Año:</strong> ${libro.anioPublicacion || 'No especificado'}</p>
+                    <p class="mb-0"><strong>Disponibles:</strong> ${libro.ejemplaresDisponibles} ejemplares</p>
+                `;
+            } else {
+                bookInfo.innerHTML = '<p class="text-muted mb-0">Seleccione un libro para ver su información</p>';
+            }
+        });
+    </script>
+</body>
+</html>

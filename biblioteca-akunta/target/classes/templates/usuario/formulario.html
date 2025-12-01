@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <div th:replace="fragments/layout :: head"></div>
+</head>
+<body>
+    <div th:replace="fragments/layout :: body">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-user me-2"></i>
+                    <span th:text="${usuario.id != null} ? 'Editar Usuario' : 'Nuevo Usuario'"></span>
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a th:href="@{/usuarios}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Volver a la Lista
+                    </a>
+                </div>
+            </div>
+
+            <!-- User Form -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <span th:text="${usuario.id != null} ? 'Editar información del usuario' : 'Complete la información del nuevo usuario'"></span>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/usuarios/guardar}" th:object="${usuario}" method="post">
+                        <!-- Hidden ID for editing -->
+                        <input type="hidden" th:field="*{id}">
+                        
+                        <div class="row">
+                            <!-- Personal Information -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3 text-primary">
+                                    <i class="fas fa-id-card me-2"></i>Información Personal
+                                </h5>
+
+                                <!-- First Name -->
+                                <div class="mb-3">
+                                    <label for="nombre" class="form-label">
+                                        <i class="fas fa-signature me-1"></i>Nombre <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" th:field="*{nombre}" class="form-control" 
+                                           id="nombre" required maxlength="50"
+                                           placeholder="Ingrese el nombre">
+                                </div>
+
+                                <!-- Last Name -->
+                                <div class="mb-3">
+                                    <label for="apellido" class="form-label">
+                                        <i class="fas fa-signature me-1"></i>Apellido <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" th:field="*{apellido}" class="form-control" 
+                                           id="apellido" required maxlength="50"
+                                           placeholder="Ingrese el apellido">
+                                </div>
+
+                                <!-- DNI -->
+                                <div class="mb-3">
+                                    <label for="dni" class="form-label">
+                                        <i class="fas fa-id-card me-1"></i>DNI
+                                    </label>
+                                    <input type="text" th:field="*{dni}" class="form-control" 
+                                           id="dni" maxlength="12"
+                                           placeholder="Número de DNI">
+                                </div>
+                            </div>
+
+                            <!-- Contact Information -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3 text-primary">
+                                    <i class="fas fa-address-book me-2"></i>Información de Contacto
+                                </h5>
+
+                                <!-- Email -->
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">
+                                        <i class="fas fa-envelope me-1"></i>Email <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="email" th:field="*{email}" class="form-control" 
+                                           id="email" required maxlength="100"
+                                           placeholder="usuario@ejemplo.com">
+                                    <div class="form-text">El email será usado para iniciar sesión.</div>
+                                </div>
+
+                                <!-- Phone -->
+                                <div class="mb-3">
+                                    <label for="telefono" class="form-label">
+                                        <i class="fas fa-phone me-1"></i>Teléfono
+                                    </label>
+                                    <input type="tel" th:field="*{telefono}" class="form-control" 
+                                           id="telefono" maxlength="15"
+                                           placeholder="Número de teléfono">
+                                </div>
+
+                                <!-- Address -->
+                                <div class="mb-3">
+                                    <label for="direccion" class="form-label">
+                                        <i class="fas fa-home me-1"></i>Dirección
+                                    </label>
+                                    <textarea th:field="*{direccion}" class="form-control" 
+                                              id="direccion" rows="2" maxlength="200"
+                                              placeholder="Dirección completa..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row">
+                            <!-- Account Settings -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3 text-primary">
+                                    <i class="fas fa-cogs me-2"></i>Configuración de Cuenta
+                                </h5>
+
+                                <!-- Password -->
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">
+                                        <i class="fas fa-lock me-1"></i>Contraseña <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="password" th:field="*{password}" class="form-control" 
+                                           id="password" th:attr="${usuario.id != null} ? 'placeholder=Mantener contraseña actual (dejar en blanco)' : 'required'"
+                                           placeholder="Ingrese la contraseña" minlength="6">
+                                    <div class="form-text" th:if="${usuario.id != null}">
+                                        Dejar en blanco para mantener la contraseña actual.
+                                    </div>
+                                    <div class="form-text" th:unless="${usuario.id != null}">
+                                        Mínimo 6 caracteres.
+                                    </div>
+                                </div>
+
+                                <!-- Role -->
+                                <div class="mb-3">
+                                    <label for="rol" class="form-label">
+                                        <i class="fas fa-user-tag me-1"></i>Rol <span class="text-danger">*</span>
+                                    </label>
+                                    <select th:field="*{rol}" class="form-select" id="rol" required>
+                                        <option th:each="rol : ${roles}" 
+                                                th:value="${rol}"
+                                                th:text="${rol == T(com.biblioteca.akuntachota.model.Usuario.RolUsuario).ADMIN} ? 'Administrador' :
+                                                         ${rol == T(com.biblioteca.akuntachota.model.Usuario.RolUsuario).BIBLIOTECARIO} ? 'Bibliotecario' :
+                                                         'Usuario'">
+                                        </option>
+                                    </select>
+                                    <div class="form-text">
+                                        <strong>Administrador:</strong> Acceso completo al sistema.<br>
+                                        <strong>Bibliotecario:</strong> Gestión de préstamos y libros.<br>
+                                        <strong>Usuario:</strong> Solo consultas y préstamos personales.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3 text-primary">
+                                    <i class="fas fa-user-check me-2"></i>Estado de la Cuenta
+                                </h5>
+
+                                <!-- Active Status -->
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input th:field="*{esActivo}" class="form-check-input" 
+                                               type="checkbox" id="esActivo" role="switch">
+                                        <label class="form-check-label" for="esActivo">
+                                            <strong>Cuenta Activa</strong>
+                                        </label>
+                                    </div>
+                                    <div class="form-text">
+                                        Las cuentas inactivas no pueden iniciar sesión en el sistema.
+                                    </div>
+                                </div>
+
+                                <!-- Registration Date (readonly for existing users) -->
+                                <div th:if="${usuario.id != null}" class="mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar-plus me-1"></i>Fecha de Registro
+                                    </label>
+                                    <input type="text" class="form-control" 
+                                           th:value="${#temporals.format(usuario.fechaCreacion, 'dd/MM/yyyy HH:mm')}" 
+                                           readonly>
+                                </div>
+
+                                <!-- Last Update (readonly for existing users) -->
+                                <div th:if="${usuario.id != null && usuario.fechaActualizacion}" class="mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar-check me-1"></i>Última Actualización
+                                    </label>
+                                    <input type="text" class="form-control" 
+                                           th:value="${#temporals.format(usuario.fechaActualizacion, 'dd/MM/yyyy HH:mm')}" 
+                                           readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/usuarios}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-1"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        <span th:text="${usuario.id != null} ? 'Actualizar Usuario' : 'Guardar Usuario'"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password confirmation for new users
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const feedback = document.getElementById('passwordFeedback');
+            
+            if (!feedback) {
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.id = 'passwordFeedback';
+                feedbackDiv.className = 'form-text';
+                this.parentNode.appendChild(feedbackDiv);
+            }
+            
+            const feedbackDiv = document.getElementById('passwordFeedback');
+            
+            if (password.length > 0 && password.length < 6) {
+                feedbackDiv.innerHTML = '<span class="text-danger">La contraseña debe tener al menos 6 caracteres.</span>';
+            } else if (password.length >= 6) {
+                feedbackDiv.innerHTML = '<span class="text-success">Contraseña válida.</span>';
+            } else {
+                feedbackDiv.innerHTML = '';
+            }
+        });
+    </script>
+</body>
+</html>

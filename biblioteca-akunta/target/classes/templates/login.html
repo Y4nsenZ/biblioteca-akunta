@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Biblioteca Akunta-Chota</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container d-flex align-items-center justify-content-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card login-card">
+                        <div class="card-body p-5">
+                            <!-- Logo y Título -->
+                            <div class="text-center mb-4">
+                                <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                                <h2 class="card-title">Biblioteca Akunta-Chota</h2>
+                                <p class="text-muted">Iniciar Sesión</p>
+                            </div>
+
+                            <!-- Mensajes de error -->
+                            <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <strong>Error!</strong> Email o contraseña incorrectos.
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            
+                            <div th:if="${param.logout}" class="alert alert-success alert-dismissible fade show" role="alert">
+                                <strong>Éxito!</strong> Has cerrado sesión correctamente.
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+
+                            <!-- Formulario de Login -->
+                            <form th:action="@{/login}" method="post">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">
+                                        <i class="fas fa-envelope"></i> Email
+                                    </label>
+                                    <input type="email" 
+                                           class="form-control" 
+                                           id="email" 
+                                           name="username"
+                                           placeholder="tu@email.com"
+                                           required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">
+                                        <i class="fas fa-lock"></i> Contraseña
+                                    </label>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="password" 
+                                           name="password"
+                                           placeholder="Tu contraseña"
+                                           required>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-login btn-lg">
+                                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Información de usuarios de prueba -->
+                            <div class="mt-4">
+                                <div class="accordion" id="demoAccounts">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed" type="button" 
+                                                    data-bs-toggle="collapse" data-bs-target="#demoInfo">
+                                                <i class="fas fa-info-circle me-2"></i>Usuarios de Prueba
+                                            </button>
+                                        </h2>
+                                        <div id="demoInfo" class="accordion-collapse collapse" 
+                                             data-bs-parent="#demoAccounts">
+                                            <div class="accordion-body">
+                                                <small class="text-muted">
+                                                    <strong>Admin:</strong> admin@biblioteca.com / admin123<br>
+                                                    <strong>Bibliotecario:</strong> bibliotecario@biblioteca.com / biblio123<br>
+                                                    <strong>Usuario:</strong> usuario@biblioteca.com / user123
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

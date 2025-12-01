@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <div th:replace="fragments/layout :: head"></div>
+</head>
+<body>
+    <div th:replace="fragments/layout :: body">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-book me-2"></i>
+                    <span th:text="${libro.id != null} ? 'Editar Libro' : 'Nuevo Libro'"></span>
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a th:href="@{/libros}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Volver a la Lista
+                    </a>
+                </div>
+            </div>
+
+            <!-- Book Form -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <span th:text="${libro.id != null} ? 'Editar información del libro' : 'Complete la información del nuevo libro'"></span>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/libros/guardar}" th:object="${libro}" method="post">
+                        <!-- Hidden ID for editing -->
+                        <input type="hidden" th:field="*{id}">
+                        
+                        <div class="row">
+                            <!-- Left Column -->
+                            <div class="col-md-6">
+                                <!-- Title -->
+                                <div class="mb-3">
+                                    <label for="titulo" class="form-label">
+                                        <i class="fas fa-heading me-1"></i>Título <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" th:field="*{titulo}" class="form-control" 
+                                           id="titulo" required maxlength="255"
+                                           placeholder="Ingrese el título del libro">
+                                    <div class="form-text">Título completo del libro.</div>
+                                </div>
+
+                                <!-- Author -->
+                                <div class="mb-3">
+                                    <label for="autor" class="form-label">
+                                        <i class="fas fa-user me-1"></i>Autor <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" th:field="*{autor}" class="form-control" 
+                                           id="autor" required maxlength="100"
+                                           placeholder="Nombre del autor">
+                                </div>
+
+                                <!-- ISBN -->
+                                <div class="mb-3">
+                                    <label for="isbn" class="form-label">
+                                        <i class="fas fa-barcode me-1"></i>ISBN
+                                    </label>
+                                    <input type="text" th:field="*{isbn}" class="form-control" 
+                                           id="isbn" maxlength="13"
+                                           placeholder="ISBN (13 dígitos)">
+                                </div>
+
+                                <!-- Genre -->
+                                <div class="mb-3">
+                                    <label for="genero" class="form-label">
+                                        <i class="fas fa-tags me-1"></i>Género
+                                    </label>
+                                    <select th:field="*{genero}" class="form-select" id="genero">
+                                        <option value="">Seleccione un género</option>
+                                        <option value="Ficción">Ficción</option>
+                                        <option value="No Ficción">No Ficción</option>
+                                        <option value="Ciencia Ficción">Ciencia Ficción</option>
+                                        <option value="Fantasía">Fantasía</option>
+                                        <option value="Misterio">Misterio</option>
+                                        <option value="Romance">Romance</option>
+                                        <option value="Terror">Terror</option>
+                                        <option value="Biografía">Biografía</option>
+                                        <option value="Historia">Historia</option>
+                                        <option value="Ciencia">Ciencia</option>
+                                        <option value="Tecnología">Tecnología</option>
+                                        <option value="Arte">Arte</option>
+                                        <option value="Poesía">Poesía</option>
+                                        <option value="Teatro">Teatro</option>
+                                        <option value="Infantil">Infantil</option>
+                                        <option value="Juvenil">Juvenil</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="col-md-6">
+                                <!-- Publisher -->
+                                <div class="mb-3">
+                                    <label for="editorial" class="form-label">
+                                        <i class="fas fa-building me-1"></i>Editorial
+                                    </label>
+                                    <input type="text" th:field="*{editorial}" class="form-control" 
+                                           id="editorial" maxlength="100"
+                                           placeholder="Nombre de la editorial">
+                                </div>
+
+                                <!-- Publication Year -->
+                                <div class="mb-3">
+                                    <label for="anioPublicacion" class="form-label">
+                                        <i class="fas fa-calendar me-1"></i>Año de Publicación
+                                    </label>
+                                    <input type="number" th:field="*{anioPublicacion}" class="form-control" 
+                                           id="anioPublicacion" min="1000" max="2025"
+                                           placeholder="Ej: 2023">
+                                </div>
+
+                                <!-- Available Copies -->
+                                <div class="mb-3">
+                                    <label for="ejemplaresDisponibles" class="form-label">
+                                        <i class="fas fa-copy me-1"></i>Ejemplares Disponibles <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" th:field="*{ejemplaresDisponibles}" class="form-control" 
+                                           id="ejemplaresDisponibles" min="0" required
+                                           placeholder="Número de ejemplares disponibles">
+                                </div>
+
+                                <!-- Cover Image URL -->
+                                <div class="mb-3">
+                                    <label for="imagenUrl" class="form-label">
+                                        <i class="fas fa-image me-1"></i>URL de Portada
+                                    </label>
+                                    <input type="url" th:field="*{imagenUrl}" class="form-control" 
+                                           id="imagenUrl" maxlength="500"
+                                           placeholder="https://ejemplo.com/imagen.jpg">
+                                    <div class="form-text">URL de la imagen de portada (opcional).</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="descripcion" class="form-label">
+                                        <i class="fas fa-align-left me-1"></i>Descripción
+                                    </label>
+                                    <textarea th:field="*{descripcion}" class="form-control" 
+                                              id="descripcion" rows="4" maxlength="1000"
+                                              placeholder="Descripción o sinopsis del libro..."></textarea>
+                                    <div class="form-text">Máximo 1000 caracteres.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/libros}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-1"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        <span th:text="${libro.id != null} ? 'Actualizar Libro' : 'Guardar Libro'"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div th:if="${libro.imagenUrl}" class="card shadow mt-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-eye me-1"></i> Vista Previa de la Portada
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <img th:src="${libro.imagenUrl}" alt="Vista previa de portada" 
+                         class="img-thumbnail" style="max-width: 200px; max-height: 300px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Preview image when URL changes
+        document.getElementById('imagenUrl').addEventListener('input', function() {
+            const preview = document.querySelector('.card-body img');
+            if (preview) {
+                preview.src = this.value;
+            }
+        });
+    </script>
+</body>
+</html>

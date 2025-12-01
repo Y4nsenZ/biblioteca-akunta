@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <div th:replace="fragments/layout :: head"></div>
+</head>
+<body>
+    <div th:replace="fragments/layout :: body">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-user-tie me-2"></i>Dashboard - Bibliotecario
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <a th:href="@{/prestamo/create}" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-1"></i> Nuevo Préstamo
+                        </a>
+                        <a th:href="@{/prestamo/list}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list me-1"></i> Ver Todos
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Libros Disponibles
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${librosDisponibles}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-book-open fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Préstamos Activos
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${prestamosActivos}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-exchange-alt fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Préstamos Hoy
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${prestamosHoy}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card border-left-danger shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                        Préstamos Vencidos
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${prestamosVencidos}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Acciones Rápidas</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <a th:href="@{/prestamo/create}" class="btn btn-primary btn-block p-3">
+                                        <i class="fas fa-plus-circle fa-2x mb-2"></i><br>
+                                        Nuevo Préstamo
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <a th:href="@{/prestamo/activos}" class="btn btn-success btn-block p-3">
+                                        <i class="fas fa-list fa-2x mb-2"></i><br>
+                                        Préstamos Activos
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <a th:href="@{/prestamo/vencidos}" class="btn btn-danger btn-block p-3">
+                                        <i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>
+                                        Préstamos Vencidos
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <a th:href="@{/libros/catalogo}" class="btn btn-info btn-block p-3">
+                                        <i class="fas fa-search fa-2x mb-2"></i><br>
+                                        Buscar Libros
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Préstamos Recientes</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">El Quijote de la Mancha</h6>
+                                        <small class="text-muted">Miguel de Cervantes • Usuario: Juan Pérez</small>
+                                    </div>
+                                    <span class="badge bg-success">Activo</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Cien Años de Soledad</h6>
+                                        <small class="text-muted">Gabriel García Márquez • Usuario: María García</small>
+                                    </div>
+                                    <span class="badge bg-success">Activo</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">La Ciudad y los Perros</h6>
+                                        <small class="text-muted">Mario Vargas Llosa • Usuario: Carlos López</small>
+                                    </div>
+                                    <span class="badge bg-secondary">Devuelto</span>
+                                </div>
+                            </div>
+                            <div class="text-center mt-3">
+                                <a th:href="@{/prestamo/list}" class="btn btn-sm btn-outline-primary">
+                                    Ver Todos los Préstamos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Próximas Devoluciones</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Rayuela</h6>
+                                        <small class="text-warning">Mañana</small>
+                                    </div>
+                                    <p class="mb-1">Julio Cortázar</p>
+                                    <small class="text-muted">Usuario: Ana Martínez</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">1984</h6>
+                                        <small class="text-success">En 2 días</small>
+                                    </div>
+                                    <p class="mb-1">George Orwell</p>
+                                    <small class="text-muted">Usuario: Luis Rodríguez</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Crónica de una Muerte Anunciada</h6>
+                                        <small class="text-success">En 3 días</small>
+                                    </div>
+                                    <p class="mb-1">Gabriel García Márquez</p>
+                                    <small class="text-muted">Usuario: Pedro Sánchez</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overdue Loans Alert -->
+            <div th:if="${prestamosVencidos > 0}" class="row mt-4">
+                <div class="col-12">
+                    <div class="card border-left-danger shadow">
+                        <div class="card-header bg-danger text-white">
+                            <h6 class="m-0 font-weight-bold">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Alerta: Préstamos Vencidos
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                <h5 class="alert-heading">
+                                    <i class="fas fa-clock me-2"></i>Hay <span th:text="${prestamosVencidos}"></span> préstamos vencidos
+                                </h5>
+                                <p class="mb-0">
+                                    Existen préstamos que han excedido su fecha de devolución. 
+                                    Por favor, contacte a los usuarios para coordinar la devolución.
+                                </p>
+                            </div>
+                            <div class="text-center">
+                                <a th:href="@{/prestamo/vencidos}" class="btn btn-danger">
+                                    <i class="fas fa-list me-1"></i> Ver Préstamos Vencidos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

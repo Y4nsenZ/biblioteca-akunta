@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <div th:replace="fragments/layout :: head"></div>
+</head>
+<body>
+    <div th:replace="fragments/layout :: body">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-book me-2"></i>Gestión de Libros
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a th:href="@{/libros/nuevo}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-1"></i> Nuevo Libro
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <form th:action="@{/libros/buscar}" method="get" class="row g-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <input type="text" name="q" class="form-control" 
+                                       placeholder="Buscar por título, autor, género..." 
+                                       th:value="${query}">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <a th:href="@{/libros}" class="btn btn-outline-secondary">
+                                <i class="fas fa-sync-alt"></i> Mostrar Todos
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Books Table -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        Lista de Libros (<span th:text="${#lists.size(libros)}">0</span> registros)
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Portada</th>
+                                    <th>Título</th>
+                                    <th>Autor</th>
+                                    <th>Género</th>
+                                    <th>Disponibilidad</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="libro : ${libros}" th:class="${libro.ejemplaresDisponibles == 0} ? 'table-warning'">
+                                    <td th:text="${libro.id}"></td>
+                                    <td>
+                                        <img th:if="${libro.imagenUrl}" th:src="${libro.imagenUrl}" 
+                                             alt="Portada" class="img-thumbnail" style="width: 60px; height: 80px; object-fit: cover;">
+                                        <div th:unless="${libro.imagenUrl}" class="text-center text-muted">
+                                            <i class="fas fa-book fa-2x"></i>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong th:text="${libro.titulo}"></strong>
+                                        <div th:if="${libro.isbn}" class="text-muted small">
+                                            ISBN: <span th:text="${libro.isbn}"></span>
+                                        </div>
+                                    </td>
+                                    <td th:text="${libro.autor}"></td>
+                                    <td>
+                                        <span class="badge bg-secondary" th:text="${libro.genero} ?: 'Sin género'"></span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${libro.ejemplaresDisponibles > 0}" 
+                                              class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>
+                                            <span th:text="${libro.ejemplaresDisponibles} + ' disponibles'"></span>
+                                        </span>
+                                        <span th:unless="${libro.ejemplaresDisponibles > 0}" 
+                                              class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>
+                                            Agotado
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a th:href="@{/libros/detalle/} + ${libro.id}" 
+                                               class="btn btn-info" title="Ver detalle">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a th:href="@{/libros/editar/} + ${libro.id}" 
+                                               class="btn btn-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a th:href="@{/libros/eliminar/} + ${libro.id}" 
+                                               class="btn btn-danger" 
+                                               title="Eliminar"
+                                               onclick="return confirmarEliminacion('¿Está seguro de eliminar el libro: ' + '[[${libro.titulo}]]' + '?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(libros)}">
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        <i class="fas fa-book fa-3x mb-3"></i>
+                                        <h5>No se encontraron libros</h5>
+                                        <p class="mb-0">No hay libros registrados en el sistema.</p>
+                                        <a th:href="@{/libros/nuevo}" class="btn btn-primary mt-2">
+                                            <i class="fas fa-plus-circle me-1"></i> Agregar Primer Libro
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
